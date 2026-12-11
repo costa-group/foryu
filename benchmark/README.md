@@ -30,20 +30,9 @@ compilation times, and the number of results `foryu` verifies.
 
 ## Reproducing the results
 
-Two levels, both described in detail in [`paper_results/README.md`](paper_results/README.md):
-
-1. **From the included data** (a few minutes): unzip `paper_results/solc_0.8.37.zip` and run
-   `paper_results/benchmarks.ipynb`, which regenerates the paper's four LaTeX tables exactly.
-2. **From scratch**: unzip the two benchmark sets and run, once per set,
-
-   ```sh
-   cd benchmark/solc_constancy/src
-   ./run_paper_experiments.sh <solc-0.8.37> S1_semantic_tests ../../../inputs/semanticTests <out_root> <cpus>
-   ./run_paper_experiments.sh <solc-0.8.37> S2_1k            ../../../inputs/1k_most_called <out_root> <cpus>
-   ```
-
-   With 50 workers on a 128-core machine, S1 takes about 11 minutes and 6 GB of disk, and S2 about
-   13 hours and 67 GB.
+[`paper_results/README.md`](paper_results/README.md) explains how to regenerate the paper's tables
+from the included data (a few minutes), and how to run the whole pipeline from scratch, with
+time and disk estimates.
 
 ### Requirements
 
@@ -57,21 +46,10 @@ Two levels, both described in detail in [`paper_results/README.md`](paper_result
 
 ## The pipeline (`solc_constancy/`)
 
-`src/run_paper_experiments.sh` runs these steps for one benchmark set. Each is a script in `src/`:
+`src/run_paper_experiments.sh` runs the pipeline for one benchmark set. Each of its steps is a
+script in `src/`; [`paper_results/README.md`](paper_results/README.md) lists them.
 
-| Step | Script | Produces |
-|---|---|---|
-| compile | `full_combined_trace.py --compile-only` | The `yulCFGJson` of every contract at every position. |
-| annotate | `reannotate_from_positions.py` | Const_solc: the programs annotated with the constants `solc` used. |
-| liveness | `check_liveness.py` | Live_Fixpoint, and the `foryu` checks of Live_solc and Live_Fixpoint. |
-| constancy | `check_constancy.py` | Const_Fixpoint, and the `foryu` checks of Const_solc and Const_Fixpoint. |
-| yul_cfg_stats | `yul_cfg_stats.py` | Program sizes and compile times. |
-
-A step that finished is skipped when the script runs again, so an interrupted run resumes where
-it stopped. Each step records the `solc` version, the FORYU commit and checksums of the checker
-and analyses in `VERSION.txt`.
-
-The rest of `src/` holds what these steps use:
+Besides those scripts, `src/` holds what they use:
 
 - libraries: a parser for `yulCFGJson` (`parser/`), solc invocation (`execution/`), the recovery
   of constants from optimizer steps (`constancy/`), shared constants and types

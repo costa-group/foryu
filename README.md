@@ -96,9 +96,7 @@ make -C ocaml_interface/                  # compile bin/foryu and bin/static_for
 ```
 
 The first `make` also extracts the checkers into `ocaml_interface/checker.ml`, so it must be
-run again before the second whenever a `.v` file changes. Linking `static_foryu` prints some
-harmless `ld` warnings about `dlopen`, `getaddrinfo` and similar functions in statically linked
-programs: `foryu` never calls them.
+run again before the second whenever a `.v` file changes.
 
 ### Installing the Rocq Platform
 
