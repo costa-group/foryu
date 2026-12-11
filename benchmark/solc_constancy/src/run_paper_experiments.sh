@@ -18,12 +18,14 @@
 # its .done marker exists, so a stopped run resumes where it stopped. The checker (bin/static_foryu) and
 # analyses (analysis/*.py) are those of the foryu checkout holding this script.
 #
-# Usage (from solc_constancy/src):
+# Usage (from benchmark/solc_constancy/src):
 #   ./run_paper_experiments.sh <solc_binary> <set_name> <input_dir> <out_root> [cpus]
-#   e.g. ./run_paper_experiments.sh ~/.cache/grey/solc/solc-0.8.37 S2_1k ~/foryu/1k_most_called /experiments/JSON/paper 50
-# Copying the results (everything but sweep/ and the JSONs) next to benchmarks.ipynb:
+#   e.g. ./run_paper_experiments.sh <solc-0.8.37> S2_1k ../../../inputs/1k_most_called <out_root> 50
+# Copying the results (everything but sweep/ and the JSONs) next to benchmarks.ipynb, which reads
+# them from solc_<version>/ (from the repository root; prefix the source with <host>: if the
+# experiments ran on another machine):
 #   rsync -a --prune-empty-dirs --exclude='sweep/' --include='*/' --include='*.csv' --include='*.txt' \
-#     --include='*.log' --exclude='*' <host>:<out_root>/solc_<version>/ results/solc_<version>/
+#     --include='*.log' --exclude='*' <out_root>/solc_<version>/ benchmark/paper_results/solc_<version>/
 set -u
 SOLC=$(realpath "${1:?solc binary}")
 SET=${2:?set name}
@@ -32,7 +34,7 @@ OUT_ROOT=${4:?output root}
 CPUS=${5:-50}
 
 SRC=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
-FORYU=$(cd "$SRC/../.." && pwd)
+FORYU=$(cd "$SRC/../../.." && pwd)
 VERSION=$("$SOLC" --version | sed -n 's/^Version: \([0-9.]*\).*/\1/p')
 OUT=$OUT_ROOT/solc_$VERSION/$SET
 mkdir -p "$OUT"

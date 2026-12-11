@@ -34,7 +34,7 @@ from pathlib import Path
 from validate_with_static_foryu import (DEFAULT_STATIC_FORYU, VALIDATION_CSV_FIELDS, _check_verified_subset,
                                         _find_annotated_files)
 
-ANALYSIS = str(Path(__file__).resolve().parents[2] / "analysis" / "constancy.py")
+ANALYSIS = str(Path(__file__).resolve().parents[3] / "analysis" / "constancy.py")
 FIELDS = {"solc": VALIDATION_CSV_FIELDS + ["check_order"],
           "fixpoint": VALIDATION_CSV_FIELDS + ["analysis_ns", "check_order"]}
 

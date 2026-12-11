@@ -1,0 +1,21 @@
+{
+  "language": "Yul",
+  "sources": {
+    "example.yul": {
+      "content": "object \"Example\" {\n    code {\n        function f(x) -> r {\n            r := mul(x, 2)\n        }\n        let a := add(0x0200, 0x02)\n        let b := f(a)\n        let k\n        switch lt(b, 0x1000)\n        case 0 { k := 2 }\n        default { k := 1 }\n        sstore(k, b)\n    }\n}\n"
+    }
+  },
+  "settings": {
+    "experimental": true,
+    "optimizer": {
+      "enabled": false
+    },
+    "outputSelection": {
+      "*": {
+        "*": [
+          "yulCFGJson"
+        ]
+      }
+    }
+  }
+}

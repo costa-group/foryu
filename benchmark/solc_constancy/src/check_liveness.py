@@ -39,8 +39,8 @@ def _load_foryu_liveness():
     Loads <foryu>/analysis/liveness.py by path: this directory's own constancy package
     would shadow it and the constancy.py it imports
     """
-    # .../foryu/solc_constancy/src/check_liveness.py -> .../foryu/analysis
-    analysis_dir = Path(__file__).resolve().parents[2] / "analysis"
+    # .../foryu/benchmark/solc_constancy/src/check_liveness.py -> .../foryu/analysis
+    analysis_dir = Path(__file__).resolve().parents[3] / "analysis"
     modules = {}
     for name in ("constancy", "liveness"):
         spec = importlib.util.spec_from_file_location(f"foryu_{name}", analysis_dir / f"{name}.py")

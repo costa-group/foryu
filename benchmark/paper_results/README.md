@@ -1,7 +1,7 @@
 # Experimental evaluation
 
 This folder holds the data behind the paper's experimental evaluation and the notebook that turns it
-into the paper's tables. The scripts that generate the data are in `solc_constancy/src/`.
+into the paper's tables. The scripts that generate the data are in `benchmark/solc_constancy/src/`.
 
 | Set | Input | Contracts |
 |---|---|---|
@@ -10,20 +10,25 @@ into the paper's tables. The scripts that generate the data are in `solc_constan
 
 ## Using the included data
 
-- `solc_0.8.37.zip`: the results of both sets: every CSV, log and `VERSION.txt` the experiments
-  wrote. `solc_0.8.37/tables/` holds the four tables the paper includes. The `SUMMARY.txt` files are
+- `solc_0.8.37.zip`: the results of both sets: the CSVs, logs and `VERSION.txt` files the
+  experiments wrote, except those inside `sweep/` (the per-position compile times, which are also
+  in `yul_cfg_stats.csv`). `solc_0.8.37/tables/` holds the four tables the paper includes. The `SUMMARY.txt` files are
   quick-look text summaries of each configuration; the paper does not use them.
 - `benchmarks.ipynb`: reads `solc_0.8.37/` and writes the tables (`sizes`, `liveness_times`,
   `verified`, `constancy_times`) to `tables/` and `solc_0.8.37/tables/`. Its first cell describes
-  every folder.
+  the main folders.
 
 To regenerate the tables from the included data (a few minutes):
 
     unzip solc_0.8.37.zip
     jupyter nbconvert --to notebook --execute --inplace benchmarks.ipynb   # needs pandas, matplotlib
 
-This reproduces the four tables in `solc_0.8.37/tables/` exactly. The only difference from the
-paper is the word "versions" in the `sizes` caption, which was corrected by hand in the paper.
+This reproduces the four tables in `solc_0.8.37/tables/`. Running the notebook overwrites them,
+so to compare, save a copy first and diff it afterwards:
+
+    cp -r solc_0.8.37/tables tables_included
+    jupyter nbconvert --to notebook --execute --inplace benchmarks.ipynb
+    diff -r tables_included solc_0.8.37/tables
 
 The zip does **not** include any JSONs: neither the compiled yulCFGJson of every optimizer position
 (`sweep/`) nor the contracts annotated with constancy information (`const_solc/`,
@@ -45,11 +50,11 @@ The scripts search the given folder recursively for these files and ignore every
 `.sol` sources and other files in `semanticTests/`). The unzipped files are the exact inputs used
 for the paper.
 
-Then run `solc_constancy/src/run_paper_experiments.sh` once per set, from `solc_constancy/src`,
+Then run `benchmark/solc_constancy/src/run_paper_experiments.sh` once per set, from `benchmark/solc_constancy/src`,
 with solc 0.8.37:
 
-    ./run_paper_experiments.sh <solc-0.8.37> S1_semantic_tests ../../inputs/semanticTests <out_root> 50
-    ./run_paper_experiments.sh <solc-0.8.37> S2_1k ../../inputs/1k_most_called <out_root> 50
+    ./run_paper_experiments.sh <solc-0.8.37> S1_semantic_tests ../../../inputs/semanticTests <out_root> 50
+    ./run_paper_experiments.sh <solc-0.8.37> S2_1k ../../../inputs/1k_most_called <out_root> 50
 
 The set names must be these two, as the notebook looks for them. The last argument is the number of parallel workers. The results go to
 `<out_root>/solc_0.8.37/<set>/`. To run the notebook on them, copy that folder (without the JSONs)

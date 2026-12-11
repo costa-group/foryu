@@ -1,0 +1,191 @@
+{
+  "contracts": {
+    "example.yul": {
+      "Example": {
+        "yulCFGJson": {
+          "Example": {
+            "blocks": [
+              {
+                "exit": {
+                  "cond": "v7",
+                  "targets": [
+                    "Block3",
+                    "Block2"
+                  ],
+                  "type": "ConditionalJump"
+                },
+                "id": "Block0",
+                "instructions": [
+                  {
+                    "in": [
+                      "0x0200",
+                      "0x02"
+                    ],
+                    "op": "add",
+                    "out": [
+                      "v2"
+                    ]
+                  },
+                  {
+                    "in": [
+                      "v2"
+                    ],
+                    "op": "f",
+                    "out": [
+                      "v3"
+                    ]
+                  },
+                  {
+                    "in": [
+                      "v3",
+                      "0x1000"
+                    ],
+                    "op": "lt",
+                    "out": [
+                      "v6"
+                    ]
+                  },
+                  {
+                    "in": [
+                      "v6",
+                      "0x00"
+                    ],
+                    "op": "eq",
+                    "out": [
+                      "v7"
+                    ]
+                  }
+                ],
+                "liveness": {
+                  "in": [],
+                  "out": [
+                    "v3"
+                  ]
+                },
+                "type": "BuiltinCall"
+              },
+              {
+                "exit": {
+                  "targets": [
+                    "Block1"
+                  ],
+                  "type": "Jump"
+                },
+                "id": "Block3",
+                "instructions": [],
+                "liveness": {
+                  "in": [
+                    "v3"
+                  ],
+                  "out": [
+                    "v3"
+                  ]
+                }
+              },
+              {
+                "exit": {
+                  "targets": [
+                    "Block1"
+                  ],
+                  "type": "Jump"
+                },
+                "id": "Block2",
+                "instructions": [],
+                "liveness": {
+                  "in": [
+                    "v3"
+                  ],
+                  "out": [
+                    "v3"
+                  ]
+                }
+              },
+              {
+                "entries": [
+                  "Block2",
+                  "Block3"
+                ],
+                "exit": {
+                  "type": "MainExit"
+                },
+                "id": "Block1",
+                "instructions": [
+                  {
+                    "in": [
+                      "0x02",
+                      "0x01"
+                    ],
+                    "op": "PhiFunction",
+                    "out": [
+                      "phi12"
+                    ]
+                  },
+                  {
+                    "in": [
+                      "phi12",
+                      "v3"
+                    ],
+                    "op": "sstore",
+                    "out": []
+                  }
+                ],
+                "liveness": {
+                  "in": [
+                    "phi12",
+                    "v3"
+                  ],
+                  "out": []
+                },
+                "type": "BuiltinCall"
+              }
+            ],
+            "functions": {
+              "f": {
+                "arguments": [
+                  "v0"
+                ],
+                "blocks": [
+                  {
+                    "exit": {
+                      "returnValues": [
+                        "v3"
+                      ],
+                      "type": "FunctionReturn"
+                    },
+                    "id": "Block0",
+                    "instructions": [
+                      {
+                        "in": [
+                          "v0",
+                          "0x02"
+                        ],
+                        "op": "mul",
+                        "out": [
+                          "v3"
+                        ]
+                      }
+                    ],
+                    "liveness": {
+                      "in": [
+                        "v0"
+                      ],
+                      "out": [
+                        "v3"
+                      ]
+                    },
+                    "type": "BuiltinCall"
+                  }
+                ],
+                "entry": "Block0",
+                "numReturns": 1,
+                "type": "Function"
+              }
+            }
+          },
+          "type": "Object"
+        }
+      }
+    }
+  },
+  "errors": []
+}

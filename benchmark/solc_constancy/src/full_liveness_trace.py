@@ -50,8 +50,8 @@ from constancy.seed_extraction import isolate_cleanup_sequence
 from execution.sol_compilation import DEFAULT_OPTIMIZER_SEQUENCE, SolidityCompilation
 from full_constancy_trace import _find_standard_json_inputs, _wrap_in_original_structure
 
-# .../foryu/solc_constancy/src/full_liveness_trace.py -> .../foryu/bin/static_foryu
-DEFAULT_STATIC_FORYU = str(Path(__file__).resolve().parents[2] / "bin" / "static_foryu")
+# .../foryu/benchmark/solc_constancy/src/full_liveness_trace.py -> .../foryu/bin/static_foryu
+DEFAULT_STATIC_FORYU = str(Path(__file__).resolve().parents[3] / "bin" / "static_foryu")
 
 LIVENESS_CSV_FIELDS = [
     "input_file", "position", "step", "sequence", "compile_seconds", "json_status",

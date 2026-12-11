@@ -3,7 +3,39 @@ import json
 import sys
 
 import yul_cfg_stats
-from test_replace_liveness import _block, _cond_in_predecessor_cfg, _instr, _yul_cfg
+
+
+# Builders for small yulCFGJson objects
+
+def _block(block_id, instructions, exit_, entries=None):
+    block = {"id": block_id, "type": "BuiltinCall", "instructions": instructions, "exit": exit_,
+             "liveness": {"in": [], "out": []}}
+    if entries is not None:
+        block["entries"] = entries
+    return block
+
+
+def _instr(op, in_, out):
+    return {"op": op, "in": in_, "out": out}
+
+
+def _yul_cfg(blocks, functions=None, sub_objects=None):
+    obj = {"blocks": blocks, "functions": functions or {}}
+    if sub_objects is not None:
+        obj["subObjects"] = sub_objects
+    return {"obj": obj, "type": "Object"}
+
+
+TERMINATED = {"type": "Terminated"}
+
+
+def _cond_in_predecessor_cfg():
+    return _yul_cfg([
+        _block("Block0", [_instr("calldataload", ["0x00"], ["v0"])], {"type": "Jump", "targets": ["Block1"]}),
+        _block("Block1", [], {"type": "ConditionalJump", "cond": "v0", "targets": ["Block2", "Block3"]}),
+        _block("Block2", [_instr("revert", ["0x00", "0x00"], [])], TERMINATED),
+        _block("Block3", [_instr("stop", [], [])], TERMINATED),
+    ])
 
 
 def test_counts_blocks_functions_and_sub_objects():

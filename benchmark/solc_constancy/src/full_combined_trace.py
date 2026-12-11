@@ -23,11 +23,12 @@ participates in constancy (which needs every baseline/probe pair on the same, co
 Unlike full_liveness_trace.py (which deliberately discards every intermediate compile), this
 script writes every compiled yulCFGJson to disk under --output-dir/<contract>/positions/, plus
 every revealing constancy occurrence's annotated result under --output-dir/<contract>/results/ --
-intended for --output-dir to be a roomy path (e.g. /experiments/JSON on grey-remote), not /tmp.
+intended for --output-dir to be on a disk with plenty of space (tens of GB for a large benchmark
+set), not /tmp.
 
 Usage (run from src/, or with src/ on PYTHONPATH):
-    python3 full_combined_trace.py contract.standard-json.json --output-dir /experiments/JSON
-    python3 full_combined_trace.py path/to/many_contracts/ --output-dir /experiments/JSON -cpus 4
+    python3 full_combined_trace.py contract.standard-json.json --output-dir <out_dir>
+    python3 full_combined_trace.py path/to/many_contracts/ --output-dir <out_dir> -cpus 4
 
 With --compile-only, every position is only compiled and written (positions/ and liveness.csv with
 its compile_seconds): no liveness check and no constancy annotation. The paper's experiments use
@@ -267,8 +268,8 @@ def main():
     parser.add_argument("input_path", help="A solc standard-json input file, or a directory "
                                            "containing one or more (searched recursively for *_standard_input.json)")
     parser.add_argument("--output-dir", default="full_combined_trace_output",
-                        help="Directory to write results to -- intended to be roomy (e.g. "
-                             "/experiments/JSON), since unlike full_liveness_trace.py this keeps "
+                        help="Directory to write results to -- intended to be on a disk with plenty of "
+                             "space, since unlike full_liveness_trace.py this keeps "
                              "every compiled JSON")
     parser.add_argument("--base-sequence", default=DEFAULT_OPTIMIZER_SEQUENCE,
                         help="Yul optimizer step sequence to sweep")

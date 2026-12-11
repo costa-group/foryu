@@ -15,8 +15,6 @@ theories/liveness.v
 theories/liveness_snd.v
 theories/liveness_checker_snd.v
 
-#tests.v
-#test_translation.v
 theories/checker.v
 
 theories/constancy_info.v
@@ -27,3 +25,4 @@ theories/constancy_checker_snd.v
 
 theories/extract_ocaml.v
 theories/jlamp.v
+theories/examples.v

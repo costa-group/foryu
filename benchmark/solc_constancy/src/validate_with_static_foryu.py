@@ -36,8 +36,8 @@ import multiprocessing as mp
 from pathlib import Path
 from typing import Any, Dict, List
 
-# .../foryu/solc_constancy/src/validate_with_static_foryu.py -> .../foryu/bin/static_foryu
-DEFAULT_STATIC_FORYU = str(Path(__file__).resolve().parents[2] / "bin" / "static_foryu")
+# .../foryu/benchmark/solc_constancy/src/validate_with_static_foryu.py -> .../foryu/bin/static_foryu
+DEFAULT_STATIC_FORYU = str(Path(__file__).resolve().parents[3] / "bin" / "static_foryu")
 
 VALIDATION_CSV_FIELDS = [
     "annotated_file", "wall_seconds", "returncode", "json_status", "nblocks", "ninstrs",
