@@ -348,7 +348,7 @@ let extract_bid (s: string) : Checker.BlockID.t =
   
 
 let base_phivar_number : Z.t = Z.of_string "1000000000000000000" (* 10^18, to avoid conflicts with normal variables *)
-(* For compiled YulCFG with solc Version: 0.8.33+commit.64118f21.Linux.g++, variables are strings:
+(* For compiled YulCFG with solc 0.8.33 and later, variables are strings:
    - v0, v1, v23... 
    - phi0, phi1, phi36...
 *)

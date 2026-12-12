@@ -18,6 +18,20 @@ The checkers are extracted to OCaml and compiled into `foryu`, a standalone tool
 results of an unverified compiler can be validated by a verified checker every time it runs
 (*translation validation*).
 
+## What is verified and what is trusted
+
+The checkers' soundness is proved in Rocq, with no axioms or admitted proofs. These parts are
+trusted:
+
+- **The semantics**, in particular the EVM model in `evm_dialect.v`, as a faithful model of Yul
+  and the EVM.
+- **The translation** of solc's JSON into a program, in `ocaml_interface/main.ml`, including an
+  `Obj.magic` cast between two identical copies of the program type.
+- **The toolchain**: the Rocq kernel and extraction, the OCaml compiler, and the libraries
+  `zarith` and `yojson`.
+
+`solc` and the analyses in `analysis/` need not be trusted: `foryu` checks their results.
+
 ## Repository layout
 
 | Folder | Contents |
@@ -101,7 +115,7 @@ run again before the second whenever a `.v` file changes.
 ### Installing the Rocq Platform
 
 The recommended way to install Rocq for FORYU is the **Rocq Platform**, following
-[its Linux instructions](https://github.com/rocq-prover/platform/blob/2025.01.0/doc/README_Linux.md#installation-by-compiling-from-sources-using-scripts--opam).
+[its Linux instructions](https://github.com/rocq-prover/platform/blob/main/doc/README_Linux.md#installation-by-compiling-from-sources-using-scripts--opam).
 
 > **Important:** use the installation scripts from the repository
 > (`git clone --branch main https://github.com/coq/platform.git`) instead of the ZIP file
