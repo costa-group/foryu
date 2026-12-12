@@ -567,11 +567,19 @@ let extract_prog (flatjson: Yojson.Safe.t) (sc_name: string) : Checker.Checker.E
     | (fname, _) :: _ -> fname
     | [] -> failwith "No yulCFGJson found in the input (solc probably failed to compile it)" in
   let funs = extract_functions flatjson in
-  { Checker.Checker.EVMCFGProg.name = string_to_char_list sc_name;
-    Checker.Checker.EVMCFGProg.functions = funs;
-    Checker.Checker.EVMCFGProg.main = string_to_char_list main_fun;
-    Checker.Checker.EVMCFGProg.func_index = Checker.Checker.EVMCFGProg.build_func_index funs;
-  }
+  let prog =
+    { Checker.Checker.EVMCFGProg.name = string_to_char_list sc_name;
+      Checker.Checker.EVMCFGProg.functions = funs;
+      Checker.Checker.EVMCFGProg.main = string_to_char_list main_fun;
+      Checker.Checker.EVMCFGProg.func_index = Checker.Checker.EVMCFGProg.build_func_index funs;
+    } in
+  (* The soundness theorems of both checkers assume [valid_program]; the
+     verified [valid_programb] implies it ([valid_programb_snd] in
+     theories/program.v), so a program that fails it is rejected here,
+     before any checker runs. *)
+  if not (Checker.Checker.EVMCFGProg.valid_programb prog) then
+    failwith "Invalid program: duplicate function names, or duplicate block IDs in a function";
+  prog
 
 
 (* [func_live_info_t]/[prog_live_info_t] are plain Rocq functions
@@ -837,7 +845,9 @@ let speclist = [
 let anon_fun arg =
   raise (Arg.Bad ("Unexpected argument: " ^ arg))
 
-let usage_msg = "Usage: ./checker [-size] [--liveness subset|optimal|no] [--constancy] [-v] [--csv] -i filename.json"
+let usage_msg =
+  Printf.sprintf "Usage: %s [-size] [--liveness subset|optimal|no] [--constancy] [-v] [--csv] -i filename.json"
+    (Filename.basename Sys.argv.(0))
 
 (* Wall-clock elapsed time of [f ()], in whole nanoseconds. Note this is
    really only microsecond-resolution in practice (Unix.gettimeofday),

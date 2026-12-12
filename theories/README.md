@@ -43,7 +43,7 @@ which contains just a comment and is not compiled.
 | `list_functions.v` | Small list utilities. |
 | `dialect.v` | The `DIALECT` module type, and `DialectFacts`, lemmas valid for any dialect. |
 | `evm_dialect.v` | The EVM dialect: 256-bit words, EVM opcodes and their execution, memory and storage as dialect state, the `BLOCK_CHAIN` interface. |
-| `program.v` | Static syntax of CFG-Yul: block, variable and function identifiers, instructions, phi functions, block exits (jump, conditional jump, return, terminate), blocks, functions and programs, and the well-formedness predicate `valid_program`. |
+| `program.v` | Static syntax of CFG-Yul: block, variable and function identifiers, instructions, phi functions, block exits (jump, conditional jump, return, terminate), blocks, functions and programs, the well-formedness predicate `valid_program`, and its boolean check `valid_programb` (`valid_programb_snd` proves it implies `valid_program`; `foryu` runs it on every input). |
 | `state.v` | Dynamic state: local variables, stack frames, call stack, status and dialect state. |
 | `semantics.v` | The small-step operational semantics (`step`/`eval`), including function calls and phi functions on jumps. |
 
@@ -88,6 +88,11 @@ and analysis information `r`:
 - **Constancy** (`const_chk_snd_cmp`): the checker returns `true` if and only if `r` is valid
   constancy information. **`const_info_snd_constant_var`**: if `r` is valid, every constant it
   claims at a program point holds there in every execution.
+- **End to end** (`liveness_chk_dead`, `liveness_chk_eq_dead`, `constancy_chk_constant_var`):
+  combine the above with `valid_programb_snd` (`program.v`). If a program passes the boolean
+  check `valid_programb` and a checker returns `true`, the information is correct: variables
+  outside a live-in set are dead, and claimed constants hold. This is exactly what `foryu` runs,
+  so these lemmas state what its `VALID` verdicts guarantee.
 
 ## Adding a new analysis
 

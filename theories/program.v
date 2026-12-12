@@ -588,6 +588,62 @@ Module CFGFun (D: DIALECT).
     forall b,
       In b (blocks f) <-> get_block f b.(BlockD.bid) = Some b.
 
+  (* Boolean check of [valid_function]: block IDs have no duplicates.
+  [valid_functionb_snd] below proves it implies [valid_function]. *)
+  Definition valid_functionb (f: t) : bool :=
+    Misc.nodupb BlockID.t BlockID.eqb (List.map BlockD.bid f.(blocks)).
+
+  (* Adding blocks whose IDs differ from [bid] does not change what [bid]
+  is mapped to. *)
+  Lemma build_block_index_aux_notin :
+    forall (bs: list BlockD.t) (acc: BlockMap.t BlockD.t) (bid: BlockID.t),
+      ~ In bid (List.map BlockD.bid bs) ->
+      BlockMap.find bid (List.fold_left (fun a x => BlockMap.add x.(BlockD.bid) x a) bs acc) =
+        BlockMap.find bid acc.
+  Proof.
+    induction bs as [| x xs IH]; intros acc bid Hnotin.
+    - reflexivity.
+    - simpl in *.
+      rewrite IH by (intro Hin; apply Hnotin; right; exact Hin).
+      rewrite BlockMapFacts.add_o.
+      destruct (BlockMapFacts.eq_dec x.(BlockD.bid) bid) as [Heq | Hneq].
+      + exfalso. apply Hnotin. left. exact Heq.
+      + reflexivity.
+  Qed.
+
+  (* Converse of [build_block_index_aux_sound] when IDs are unique: every
+  block is found by its ID. *)
+  Lemma build_block_index_aux_complete :
+    forall (bs: list BlockD.t) (acc: BlockMap.t BlockD.t) (b: BlockD.t),
+      NoDup (List.map BlockD.bid bs) ->
+      In b bs ->
+      BlockMap.find b.(BlockD.bid) (List.fold_left (fun a x => BlockMap.add x.(BlockD.bid) x a) bs acc) = Some b.
+  Proof.
+    induction bs as [| x xs IH]; intros acc b Hnodup Hin.
+    - destruct Hin.
+    - simpl in *.
+      apply NoDup_cons_iff in Hnodup as [Hnotin Hnodup'].
+      destruct Hin as [Heq | Hin].
+      + subst x.
+        rewrite build_block_index_aux_notin by exact Hnotin.
+        apply BlockMapFacts.add_eq_o. reflexivity.
+      + apply IH; assumption.
+  Qed.
+
+  Lemma valid_functionb_snd :
+    forall (f: t), valid_functionb f = true -> valid_function f.
+  Proof.
+    intros f Hvalid b.
+    split.
+    - intros Hin.
+      unfold get_block. rewrite f.(H_block_index). unfold build_block_index.
+      apply build_block_index_aux_complete; [| exact Hin].
+      apply (Misc.nodupb_spec BlockID.t BlockID.eqb BlockID.eqb_eq BlockID.eq_dec).
+      unfold valid_functionb in Hvalid. rewrite Hvalid. exact I.
+    - intros Hget.
+      apply (get_block_sound f b.(BlockD.bid) b Hget).
+  Qed.
+
 End CFGFun.
 
 
@@ -765,6 +821,69 @@ Module CFGProg (D: DIALECT).
       
       rewrite H_f0_valid in In_b_f0bs.
       apply In_b_f0bs.
+  Qed.
+
+  (* Boolean check of [valid_program]: function names have no duplicates and
+  every function passes [CFGFunD.valid_functionb]. [valid_programb_snd]
+  below proves it implies [valid_program]; [ocaml_interface/main.ml] runs it
+  before any checker, so a VALID verdict always meets the soundness
+  theorems' hypothesis. *)
+  Definition valid_programb (p: t) : bool :=
+    Misc.nodupb FuncName.t FuncName.eqb (List.map CFGFunD.name p.(functions)) &&
+    List.forallb CFGFunD.valid_functionb p.(functions).
+
+  Lemma build_func_index_aux_notin :
+    forall (fs: list CFGFunD.t) (acc: FuncNameMap.t CFGFunD.t) (fname: FuncName.t),
+      ~ In fname (List.map CFGFunD.name fs) ->
+      FuncNameMap.find fname (List.fold_left (fun a x => FuncNameMap.add x.(CFGFunD.name) x a) fs acc) =
+        FuncNameMap.find fname acc.
+  Proof.
+    induction fs as [| x xs IH]; intros acc fname Hnotin.
+    - reflexivity.
+    - simpl in *.
+      rewrite IH by (intro Hin; apply Hnotin; right; exact Hin).
+      rewrite FuncNameMapFacts.add_o.
+      destruct (FuncNameMapFacts.eq_dec x.(CFGFunD.name) fname) as [Heq | Hneq].
+      + exfalso. apply Hnotin. left. exact Heq.
+      + reflexivity.
+  Qed.
+
+  Lemma build_func_index_aux_complete :
+    forall (fs: list CFGFunD.t) (acc: FuncNameMap.t CFGFunD.t) (f: CFGFunD.t),
+      NoDup (List.map CFGFunD.name fs) ->
+      In f fs ->
+      FuncNameMap.find f.(CFGFunD.name) (List.fold_left (fun a x => FuncNameMap.add x.(CFGFunD.name) x a) fs acc) = Some f.
+  Proof.
+    induction fs as [| x xs IH]; intros acc f Hnodup Hin.
+    - destruct Hin.
+    - simpl in *.
+      apply NoDup_cons_iff in Hnodup as [Hnotin Hnodup'].
+      destruct Hin as [Heq | Hin].
+      + subst x.
+        rewrite build_func_index_aux_notin by exact Hnotin.
+        apply FuncNameMapFacts.add_eq_o. reflexivity.
+      + apply IH; assumption.
+  Qed.
+
+  Lemma valid_programb_snd :
+    forall (p: t), valid_programb p = true -> valid_program p.
+  Proof.
+    intros p Hvalid.
+    unfold valid_programb in Hvalid.
+    apply andb_prop in Hvalid as [Hnames Hfuns].
+    split.
+    - intros f. split.
+      + intros Hin.
+        unfold get_func. rewrite p.(H_func_index). unfold build_func_index.
+        apply build_func_index_aux_complete; [| exact Hin].
+        apply (Misc.nodupb_spec FuncName.t FuncName.eqb FuncName.eqb_eq FuncName.eq_dec).
+        rewrite Hnames. exact I.
+      + intros Hget.
+        apply (get_func_sound p f.(CFGFunD.name) f Hget).
+    - intros f Hin.
+      apply CFGFunD.valid_functionb_snd.
+      rewrite List.forallb_forall in Hfuns.
+      apply Hfuns. exact Hin.
   Qed.
 
 End CFGProg.

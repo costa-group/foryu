@@ -42,6 +42,10 @@ which `foryu` only uses to measure time; the functions they refer to are never c
    - literals are read as hexadecimal (`"0x40"`);
    - `PhiFunction` instructions are taken out of the block and turned into per-predecessor
      renamings at the block's entry.
+
+   The program is then checked with the extracted `EVMCFGProg.valid_programb`, which is proved
+   to imply the `valid_program` hypothesis of the soundness theorems; a program that fails it
+   is rejected (`JSON_PROCESSING_ERROR`).
 4. **Extracts the analysis information** requested on the command line:
    - liveness from each block's `"liveness": {"in": [...], "out": [...]}` key, which `solc`
      emits;

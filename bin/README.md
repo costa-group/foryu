@@ -50,8 +50,9 @@ CONSTANCY_VALID
 The verdicts are `LIVENESS_VALID`/`LIVENESS_INVALID` and `CONSTANCY_VALID`/`CONSTANCY_INVALID`.
 By the soundness theorems in `theories/`, a `VALID` verdict guarantees that the annotations are
 correct for every execution of the program. The theorems assume a well-formed program
-(`valid_program`: distinct function names, and every block found by its ID), which `solc`'s
-output is expected to be; `foryu` rejects duplicate function names but does not check the rest.
+(`valid_program`: no two functions with the same name, and no two blocks with the same ID in a
+function). `foryu` checks this with a verified function before running any checker, and rejects
+a program that fails it with `JSON_PROCESSING_ERROR`.
 
 Errors:
 

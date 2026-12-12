@@ -18,6 +18,11 @@ From Stdlib Require Lia.
   liveness_checker_snd.v (Section 4), and in constancy_info.v,
   constancy.v, constancy_snd.v and constancy_checker_snd.v (Section 5).
 
+  It also states end to end what a VALID verdict of the foryu tool
+  guarantees ([liveness_chk_dead], [liveness_chk_eq_dead] and
+  [constancy_chk_constant_var]): foryu checks the program with
+  [valid_programb] (program.v) and then runs the checker.
+
 *)
 
 Module JLAMP (D: DIALECT).
@@ -291,6 +296,41 @@ Module JLAMP (D: DIALECT).
       apply check_valid_prog_correct_subset.
     Qed.
 
+    (* End to end: what a LIVENESS_VALID verdict of foryu --liveness
+    subset establishes. The program passes [valid_programb] and the
+    checker accepts [r], so every variable not in the live-in set of a
+    block is dead at its entry *)
+    Lemma liveness_chk_dead:
+      forall (p: CFGProgD.t) (r: prog_live_info_t) fname bid b f_info b_in_info b_out_info,
+        CFGProgD.valid_programb p = true ->
+        liveness_chk p r = true ->
+        CFGProgD.get_block p fname bid = Some b ->
+        r fname = Some f_info ->
+        f_info bid = Some (b_in_info, b_out_info) ->
+        forall v, ~ VarSet.In v b_in_info -> dead_variable p fname bid 0 v.
+    Proof.
+      intros p r fname bid b f_info b_in_info b_out_info H_valid H_chk.
+      apply (liveness_info_snd_dead p r fname bid b f_info b_in_info b_out_info).
+      apply (liveness_chk_snd_cmp p r (CFGProgD.valid_programb_snd p H_valid)).
+      exact H_chk.
+    Qed.
+
+    (* The same for foryu --liveness optimal *)
+    Lemma liveness_chk_eq_dead:
+      forall (p: CFGProgD.t) (r: prog_live_info_t) fname bid b f_info b_in_info b_out_info,
+        CFGProgD.valid_programb p = true ->
+        liveness_chk_eq p r = true ->
+        CFGProgD.get_block p fname bid = Some b ->
+        r fname = Some f_info ->
+        f_info bid = Some (b_in_info, b_out_info) ->
+        forall v, ~ VarSet.In v b_in_info -> dead_variable p fname bid 0 v.
+    Proof.
+      intros p r fname bid b f_info b_in_info b_out_info H_valid H_chk.
+      apply (liveness_info_snd_eq_dead p r fname bid b f_info b_in_info b_out_info).
+      apply (liveness_chk_eq_snd_cmp p r (CFGProgD.valid_programb_snd p H_valid)).
+      exact H_chk.
+    Qed.
+
   End Liveness_JLAMP.
 
   (* ** Constancy (Section 5) **
@@ -379,6 +419,28 @@ Module JLAMP (D: DIALECT).
         (const_info_snd p r <-> constancy_chk p r = true).
     Proof.
       exact ConstChkD.const_chk_snd_cmp.
+    Qed.
+
+    (* End to end: what a CONSTANCY_VALID verdict of foryu --constancy
+    establishes. The program passes [valid_programb] and the checker
+    accepts [r], so every constant [r] claims at a program point holds
+    there *)
+    Lemma constancy_chk_constant_var:
+      forall (p: CFGProgD.t) (r: prog_const_info_t) fn f f_info bid b b_info pc m v c,
+        CFGProgD.valid_programb p = true ->
+        constancy_chk p r = true ->
+        CFGProgD.get_func p fn = Some f ->
+        r fn = Some f_info ->
+        CFGProgD.get_block p fn bid = Some b ->
+        f_info bid = Some b_info ->
+        nth_error b_info pc = Some m -> (* m is the map at pc *)
+        VarMap.find v m = Some c -> (* m claims that v is c *)
+        constant_var p fn bid pc v c.
+    Proof.
+      intros p r fn f f_info bid b b_info pc m v c H_valid H_chk.
+      apply (const_info_snd_constant_var p r fn f f_info bid b b_info pc m v c).
+      apply (const_chk_snd_cmp p r (CFGProgD.valid_programb_snd p H_valid)).
+      exact H_chk.
     Qed.
 
   End Constancy_JLAMP.
